@@ -130,7 +130,8 @@ class SupabaseAnalyticsRepository @Inject constructor(
         val effectiveDisplayName = currentUser?.displayName?.ifBlank { null }
             ?: supabaseUser?.userMetadata?.get("name")?.toString()?.replace("\"", "")
             ?: savedAuthName?.ifBlank { null }
-            ?: "Stark Operative"
+            ?: (currentUser?.email ?: supabaseUser?.email)?.substringBefore("@")
+            ?: "Listener"
 
         val effectiveEmail = currentUser?.email ?: supabaseUser?.email ?: savedAuthEmail ?: if (currentUser?.isGuest == true || savedIsGuest) "Guest" else null
         val effectiveAvatar = currentUser?.avatarUrl?.ifBlank { null } ?: savedAuthAvatar?.ifBlank { null } ?: "⚡"

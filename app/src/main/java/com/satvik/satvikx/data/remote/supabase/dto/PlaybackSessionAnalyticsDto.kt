@@ -14,7 +14,7 @@ data class PlaybackSessionAnalyticsDto(
     @SerialName("user_id")
     val userId: String,
     @SerialName("user_name")
-    val userName: String = "Stark Operative",
+    val userName: String = "",
     @SerialName("track_id")
     val trackId: String,
     @SerialName("track_title")

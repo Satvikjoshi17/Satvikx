@@ -143,7 +143,7 @@ class AuthRepository @Inject constructor(
                 ?: pendingName?.ifBlank { null }
                 ?: user.email?.substringBefore("@")?.replace(".", " ")?.replace("_", " ")
                     ?.split(" ")?.joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
-                ?: "Stark Operative"
+                ?: "Listener"
 
             val resolvedAvatar = profile?.avatarUrl?.ifBlank { null }
                 ?: metaAvatar?.ifBlank { null }
@@ -203,7 +203,10 @@ class AuthRepository @Inject constructor(
     suspend fun signInAnonymously(displayName: String, avatarUrl: String = ""): Result<UserProfile> = withContext(Dispatchers.IO) {
         try {
             _isLoading.value = true
-            val cleanName = displayName.trim().ifBlank { "Operative" }
+            val cleanName = displayName.trim()
+            if (cleanName.isBlank()) {
+                return@withContext Result.failure(IllegalArgumentException("Display name is required"))
+            }
             val cleanAvatar = avatarUrl.trim().ifBlank { "⚡" }
 
             var supaUser = try {
@@ -268,7 +271,9 @@ class AuthRepository @Inject constructor(
             val cleanName = displayName.trim().ifBlank {
                 email.substringBefore("@").replace(".", " ").replace("_", " ")
                     .split(" ").joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
-                    .ifBlank { "Stark Operative" }
+            }
+            if (cleanName.isBlank()) {
+                return@withContext SignUpResult.Failure("Name is required")
             }
 
             withTimeout(15_000L) {
@@ -403,7 +408,10 @@ class AuthRepository @Inject constructor(
 
     suspend fun updateProfile(displayName: String, avatarUrl: String): Result<Unit> = withContext(Dispatchers.IO) {
         try {
-            val cleanName = displayName.trim().ifBlank { "Stark Operative" }
+            val cleanName = displayName.trim()
+            if (cleanName.isBlank()) {
+                return@withContext Result.failure(IllegalArgumentException("Name cannot be empty"))
+            }
             val cleanAvatar = avatarUrl.trim().ifBlank { "⚡" }
             val currentListening = _currentUser.value?.listeningSeconds ?: prefs.getLong("listening_seconds", 0L)
 

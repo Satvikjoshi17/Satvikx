@@ -13,7 +13,7 @@ data class UserAnalyticsDto(
     @SerialName("user_id")
     val userId: String,
     @SerialName("display_name")
-    val displayName: String = "Stark Operative",
+    val displayName: String = "",
     @SerialName("email")
     val email: String? = null,
     @SerialName("is_guest")

@@ -374,7 +374,7 @@ private fun UnauthenticatedOnboardingView(
         if (selectedTab == 0) {
             // ================= 1. QUICK PROFILE (INSTANT ONBOARDING) =================
             Text(
-                text = "YOUR CALLSIGN / NAME",
+                text = "YOUR CALLSIGN / NAME *",
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
@@ -389,7 +389,7 @@ private fun UnauthenticatedOnboardingView(
                 onValueChange = { guestName = it },
                 placeholder = {
                     Text(
-                        text = "Enter your name (e.g. Satvik, Tony)",
+                        text = "e.g. Stark Operative (Required)",
                         color = TextTertiary,
                         fontSize = 13.5.sp
                     )
@@ -520,7 +520,7 @@ private fun UnauthenticatedOnboardingView(
             // ================= 2. CLOUD STARK ID (SUPABASE AUTH) =================
             if (isSigningUp) {
                 Text(
-                    text = "OPERATIVE CALLSIGN",
+                    text = "OPERATIVE CALLSIGN *",
                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold),
                     color = ArcCyanBright
                 )
@@ -528,7 +528,7 @@ private fun UnauthenticatedOnboardingView(
                 OutlinedTextField(
                     value = displayName,
                     onValueChange = { displayName = it },
-                    placeholder = { Text("Your Display Name", color = TextTertiary, fontSize = 13.sp) },
+                    placeholder = { Text("e.g. Stark Operative (Required)", color = TextTertiary, fontSize = 13.sp) },
                     singleLine = true,
                     leadingIcon = { Icon(Icons.Default.AccountCircle, contentDescription = null, tint = ArcCyan) },
                     shape = RoundedCornerShape(12.dp),

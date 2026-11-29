@@ -8,7 +8,7 @@ data class ProfileDto(
     @SerialName("id")
     val id: String,
     @SerialName("display_name")
-    val displayName: String = "Stark Operative",
+    val displayName: String = "",
     @SerialName("avatar_url")
     val avatarUrl: String = "",
     @SerialName("is_guest")

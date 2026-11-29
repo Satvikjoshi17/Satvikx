@@ -441,6 +441,9 @@ class PlaybackConnectionManager @Inject constructor(
                 controller.replaceMediaItem(nextIndex, buildMediaItem(resolved))
                 controller.seekToNextMediaItem()
                 controller.play()
+            } else if (controller.hasNextMediaItem()) {
+                controller.seekToNextMediaItem()
+                controller.play()
             }
         }
     }
@@ -459,6 +462,9 @@ class PlaybackConnectionManager @Inject constructor(
                 val resolved = resolveTrackForPlayback(prevTrack) ?: prevTrack
                 currentPlaylist[prevIndex] = resolved
                 controller.replaceMediaItem(prevIndex, buildMediaItem(resolved))
+                controller.seekToPreviousMediaItem()
+                controller.play()
+            } else if (controller.hasPreviousMediaItem()) {
                 controller.seekToPreviousMediaItem()
                 controller.play()
             } else {
@@ -1048,15 +1054,48 @@ class PlaybackConnectionManager @Inject constructor(
             }
         }
 
+        // Proactively synchronize queue from controller if currentPlaylist is empty or lacks the active track
+        val mediaItemCount = controller.mediaItemCount
+        if (mediaItemCount > 0 && (currentPlaylist.isEmpty() || currentPlaylist.none { it.id == currentMediaItem?.mediaId })) {
+            val syncedList = mutableListOf<TrackEntity>()
+            for (i in 0 until mediaItemCount) {
+                val mi = controller.getMediaItemAt(i)
+                val existing = currentPlaylist.find { it.id == mi.mediaId }
+                if (existing != null) {
+                    syncedList.add(existing)
+                } else {
+                    val durSec = (mi.mediaMetadata.extras?.getLong("duration_seconds") ?: (controller.duration.coerceAtLeast(0L) / 1000L)).coerceAtLeast(0L)
+                    syncedList.add(
+                        TrackEntity(
+                            id = mi.mediaId,
+                            title = mi.mediaMetadata.title?.toString() ?: "Unknown Title",
+                            artist = mi.mediaMetadata.artist?.toString() ?: "Unknown Artist",
+                            durationSeconds = durSec,
+                            thumbnailUrl = mi.mediaMetadata.artworkUri?.toString().orEmpty(),
+                            streamUrl = mi.requestMetadata.mediaUri?.toString() ?: mi.localConfiguration?.uri?.toString()
+                        )
+                    )
+                }
+            }
+            if (syncedList.isNotEmpty()) {
+                currentPlaylist = syncedList
+            }
+        }
+
         val currentTrack = currentPlaylist.find { it.id == currentMediaItem?.mediaId }
             ?: currentMediaItem?.let {
-                TrackEntity(
+                val durSec = (it.mediaMetadata.extras?.getLong("duration_seconds") ?: (controller.duration.coerceAtLeast(0L) / 1000L)).coerceAtLeast(0L)
+                val newTrack = TrackEntity(
                     id = it.mediaId,
                     title = it.mediaMetadata.title?.toString() ?: "Unknown",
                     artist = it.mediaMetadata.artist?.toString() ?: "Unknown",
-                    durationSeconds = controller.duration.coerceAtLeast(0L) / 1000L,
+                    durationSeconds = durSec,
                     thumbnailUrl = it.mediaMetadata.artworkUri?.toString().orEmpty()
                 )
+                if (currentPlaylist.none { p -> p.id == newTrack.id }) {
+                    currentPlaylist.add(0, newTrack)
+                }
+                newTrack
             }
 
         _playbackState.update {
@@ -1286,6 +1325,10 @@ class PlaybackConnectionManager @Inject constructor(
 
             // Complete telemetry for previous song if transitioning
             finalizeActiveTrackTelemetry(isSkipped = reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK)
+
+            if (currentIndex !in currentPlaylist.indices || currentPlaylist.none { it.id == mediaItem?.mediaId }) {
+                syncPlaybackState()
+            }
 
             if (currentIndex in currentPlaylist.indices) {
                 val track = currentPlaylist[currentIndex]

@@ -73,6 +73,13 @@ class PlaybackService : MediaSessionService() {
     override fun onCreate() {
         super.onCreate()
 
+        // Ensure service enters the STARTED state so Android does not terminate it when an external binding client (e.g. Jarvis) unbinds or closes
+        try {
+            startService(Intent(this, PlaybackService::class.java))
+        } catch (e: Throwable) {
+            android.util.Log.w("PlaybackService", "Self startService non-fatal: ${e.message}")
+        }
+
         // 0. Ensure persistent playback notification channel exists on API 26+
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             val channel = android.app.NotificationChannel(
@@ -278,6 +285,21 @@ class PlaybackService : MediaSessionService() {
                         p.prepare()
                         p.play()
                     }
+                    val trackEntity = com.satvik.satvikx.data.local.entity.TrackEntity(
+                        id = mediaId,
+                        title = title,
+                        artist = artist,
+                        durationSeconds = duration,
+                        thumbnailUrl = thumb.orEmpty(),
+                        streamUrl = streamUrl
+                    )
+                    playbackSessionManager.saveSession(
+                        track = trackEntity,
+                        queue = listOf(trackEntity),
+                        queueIndex = 0,
+                        positionMs = 0L,
+                        isPlaylist = false
+                    )
                 }
             }
             ACTION_PAUSE -> {
@@ -362,6 +384,22 @@ class PlaybackService : MediaSessionService() {
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             val trackId = mediaItem?.mediaId ?: return
+            val metadata = mediaItem.mediaMetadata
+            val duration = (metadata.extras?.getLong("duration_seconds") ?: 0L).coerceAtLeast(0L)
+            val currentTrack = com.satvik.satvikx.data.local.entity.TrackEntity(
+                id = trackId,
+                title = metadata.title?.toString() ?: "Unknown Title",
+                artist = metadata.artist?.toString() ?: "Unknown Artist",
+                durationSeconds = duration,
+                thumbnailUrl = metadata.artworkUri?.toString() ?: ""
+            )
+            playbackSessionManager.saveSession(
+                track = currentTrack,
+                queue = listOf(currentTrack),
+                queueIndex = player?.currentMediaItemIndex ?: 0,
+                positionMs = 0L,
+                isPlaylist = false
+            )
             serviceScope.launch {
                 try {
                     val metadata = mediaItem.mediaMetadata
