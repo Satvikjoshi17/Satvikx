@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -41,7 +42,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Force dark style on edge-to-edge so status/notification bar and nav bar icons stay white
+        // and never camouflage on devices set to system Light Mode
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
 
         checkAndRequestNotificationPermission()
         checkAndRequestBatteryOptimization()
@@ -65,6 +71,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Ensure status bar (notification bar) and navigation bar icons remain crisp white on light-mode devices
+        window?.let { win ->
+            val insetsController = androidx.core.view.WindowCompat.getInsetsController(win, win.decorView)
+            insetsController.isAppearanceLightStatusBars = false
+            insetsController.isAppearanceLightNavigationBars = false
+        }
         // Keep Supabase last_active_ist updated in real time when user resumes app
         lifecycleScope.launch(Dispatchers.IO) {
             try {
