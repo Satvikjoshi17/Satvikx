@@ -213,7 +213,7 @@ fun JoinBlendDialog(
             onDismiss()
         },
         containerColor = SurfaceDark,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(24.dp),
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -226,9 +226,9 @@ fun JoinBlendDialog(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = SpotifyGreen.copy(alpha = 0.15f),
-                        border = BorderStroke(1.dp, SpotifyGreen),
-                        modifier = Modifier.size(42.dp)
+                        color = SpotifyGreen.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.7f)),
+                        modifier = Modifier.size(40.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
@@ -243,17 +243,15 @@ fun JoinBlendDialog(
                     Column {
                         Text(
                             text = "Join Blend",
-                            style = MaterialTheme.typography.titleMedium.copy(
+                            style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = TextPrimary
                             )
                         )
                         Text(
-                            text = "SPOTIFY TASTE MATCH",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.ExtraBold,
-                                color = SpotifyGreen
-                            )
+                            text = "Music Taste Match",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = SpotifyGreen
                         )
                     }
                 }
@@ -276,10 +274,10 @@ fun JoinBlendDialog(
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "Enter your friend's Blend code below to compare your music tastes, calculate your Taste Match %, and synthesize your shared playlist.",
+                    text = "Paste your friend's Blend link or code to compare your music tastes and create a shared playlist.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
-                    lineHeight = 17.sp
+                    lineHeight = 18.sp
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -440,20 +438,19 @@ fun JoinBlendDialog(
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
-                                            text = "FRIEND'S TASTE TOKEN VERIFIED",
+                                            text = "Friend's Invite Verified",
                                             style = MaterialTheme.typography.labelSmall.copy(
-                                                fontWeight = FontWeight.ExtraBold,
-                                                fontSize = 9.sp,
-                                                letterSpacing = 0.8.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 10.5.sp,
                                                 color = SpotifyGreen
                                             )
                                         )
                                     }
 
                                     Text(
-                                        text = "READY",
+                                        text = "Ready",
                                         style = MaterialTheme.typography.labelSmall.copy(
-                                            fontSize = 9.sp,
+                                            fontSize = 10.5.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = SpotifyGreen
                                         )
@@ -539,7 +536,7 @@ fun JoinBlendDialog(
                 },
                 enabled = verifiedPayload != null && !isFusing && !uiState.isGenerating,
                 colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = Color.Black),
-                shape = RoundedCornerShape(10.dp)
+                shape = CircleShape
             ) {
                 if (isFusing || uiState.isGenerating) {
                     CircularProgressIndicator(
@@ -548,9 +545,9 @@ fun JoinBlendDialog(
                         strokeWidth = 2.dp
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("CREATING BLEND...", fontWeight = FontWeight.Bold)
+                    Text("Creating Blend...", fontWeight = FontWeight.Bold)
                 } else {
-                    Text("CREATE BLEND", fontWeight = FontWeight.Bold)
+                    Text("Create Blend", fontWeight = FontWeight.Bold)
                 }
             }
         },
@@ -562,8 +559,9 @@ fun JoinBlendDialog(
                 }
             ) {
                 Text(
-                    text = if (isFusing || uiState.isGenerating) "CANCEL" else "CANCEL",
-                    color = TextSecondary
+                    text = "Cancel",
+                    color = TextSecondary,
+                    fontWeight = FontWeight.Medium
                 )
             }
         }

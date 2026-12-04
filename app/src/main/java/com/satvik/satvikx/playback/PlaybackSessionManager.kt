@@ -19,7 +19,8 @@ data class RestoredPlaybackSession(
     val queue: List<TrackEntity>,
     val queueIndex: Int,
     val positionMs: Long,
-    val isPlaylist: Boolean = false
+    val isPlaylist: Boolean = false,
+    val activePlaylistId: Long? = null
 )
 
 /**
@@ -46,6 +47,7 @@ class PlaybackSessionManager @Inject constructor(
         private const val KEY_QUEUE_INDEX = "last_queue_index"
         private const val KEY_QUEUE_IDS = "last_queue_ids"
         private const val KEY_IS_PLAYLIST = "last_is_playlist"
+        private const val KEY_ACTIVE_PLAYLIST_ID = "last_active_playlist_id"
     }
 
     private val prefs: SharedPreferences =
@@ -78,13 +80,15 @@ class PlaybackSessionManager @Inject constructor(
         )
 
         val isPlaylist = prefs.getBoolean(KEY_IS_PLAYLIST, false)
+        val activePlaylistId = prefs.getLong(KEY_ACTIVE_PLAYLIST_ID, -1L).takeIf { it > 0L }
 
         return RestoredPlaybackSession(
             track = track,
             queue = listOf(track),
             queueIndex = queueIndex,
             positionMs = positionMs,
-            isPlaylist = isPlaylist
+            isPlaylist = isPlaylist,
+            activePlaylistId = activePlaylistId
         )
     }
 
@@ -119,12 +123,46 @@ class PlaybackSessionManager @Inject constructor(
         queue: List<TrackEntity>,
         queueIndex: Int,
         positionMs: Long,
-        isPlaylist: Boolean = false
+        isPlaylist: Boolean = false,
+        activePlaylistId: Long? = null
     ) {
         if (track == null) return
 
         try {
-            val queueIds = queue.map { it.id }.take(200).joinToString(",")
+            val editor = prefs.edit()
+                .putString(KEY_TRACK_ID, track.id)
+                .putString(KEY_TRACK_TITLE, track.title)
+                .putString(KEY_TRACK_ARTIST, track.artist)
+                .putLong(KEY_TRACK_DURATION, track.durationSeconds)
+                .putString(KEY_TRACK_THUMBNAIL, track.thumbnailUrl)
+                .putString(KEY_TRACK_LOCAL_PATH, track.localPath)
+                .putBoolean(KEY_TRACK_IS_DOWNLOADED, track.isDownloaded)
+                .putLong(KEY_POSITION_MS, positionMs.coerceAtLeast(0L))
+                .putInt(KEY_QUEUE_INDEX, queueIndex.coerceAtLeast(0))
+                .putBoolean(KEY_IS_PLAYLIST, isPlaylist)
+                .putLong(KEY_ACTIVE_PLAYLIST_ID, activePlaylistId ?: -1L)
+
+            if (queue.isNotEmpty()) {
+                val queueIds = queue.map { it.id }.take(200).joinToString(",")
+                editor.putString(KEY_QUEUE_IDS, queueIds)
+            }
+            editor.apply()
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to persist playback session: ${e.message}")
+        }
+    }
+
+    /**
+     * Updates only the active track, queue index, and playback position without overwriting
+     * the persisted playlist queue IDs or playlist playback mode.
+     */
+    fun updateCurrentTrack(
+        track: TrackEntity?,
+        queueIndex: Int,
+        positionMs: Long
+    ) {
+        if (track == null) return
+        try {
             prefs.edit()
                 .putString(KEY_TRACK_ID, track.id)
                 .putString(KEY_TRACK_TITLE, track.title)
@@ -133,13 +171,11 @@ class PlaybackSessionManager @Inject constructor(
                 .putString(KEY_TRACK_THUMBNAIL, track.thumbnailUrl)
                 .putString(KEY_TRACK_LOCAL_PATH, track.localPath)
                 .putBoolean(KEY_TRACK_IS_DOWNLOADED, track.isDownloaded)
-                .putLong(KEY_POSITION_MS, positionMs)
-                .putInt(KEY_QUEUE_INDEX, queueIndex)
-                .putString(KEY_QUEUE_IDS, queueIds)
-                .putBoolean(KEY_IS_PLAYLIST, isPlaylist)
+                .putInt(KEY_QUEUE_INDEX, queueIndex.coerceAtLeast(0))
+                .putLong(KEY_POSITION_MS, positionMs.coerceAtLeast(0L))
                 .apply()
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to persist playback session: ${e.message}")
+            Log.w(TAG, "Failed to update active playback track: ${e.message}")
         }
     }
 
@@ -148,7 +184,19 @@ class PlaybackSessionManager @Inject constructor(
      */
     fun savePosition(positionMs: Long) {
         try {
-            prefs.edit().putLong(KEY_POSITION_MS, positionMs).apply()
+            prefs.edit().putLong(KEY_POSITION_MS, positionMs.coerceAtLeast(0L)).apply()
+        } catch (_: Exception) {}
+    }
+
+    /**
+     * Updates active index and position safely on task removal or service teardown.
+     */
+    fun savePositionAndIndex(queueIndex: Int, positionMs: Long) {
+        try {
+            prefs.edit()
+                .putInt(KEY_QUEUE_INDEX, queueIndex.coerceAtLeast(0))
+                .putLong(KEY_POSITION_MS, positionMs.coerceAtLeast(0L))
+                .apply()
         } catch (_: Exception) {}
     }
 

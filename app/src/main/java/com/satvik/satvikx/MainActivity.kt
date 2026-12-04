@@ -50,7 +50,6 @@ class MainActivity : ComponentActivity() {
         )
 
         checkAndRequestNotificationPermission()
-        checkAndRequestBatteryOptimization()
         handleIncomingIntent(intent)
 
         // Real-time Supabase analytics synchronization on app startup

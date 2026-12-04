@@ -51,7 +51,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -61,10 +60,8 @@ import com.satvik.satvikx.data.local.entity.TrackEntity
 import com.satvik.satvikx.data.repository.PlaylistShareManager
 import com.satvik.satvikx.data.repository.SharedPlaylistPayload
 import com.satvik.satvikx.data.repository.SharedTrackDto
-import com.satvik.satvikx.ui.theme.ArcCyan
-import com.satvik.satvikx.ui.theme.ArcCyanBright
+import com.satvik.satvikx.ui.theme.AccentPink
 import com.satvik.satvikx.ui.theme.SpotifyGreen
-import com.satvik.satvikx.ui.theme.StarkBorder
 import com.satvik.satvikx.ui.theme.SurfaceDark
 import com.satvik.satvikx.ui.theme.SurfaceElevated
 import com.satvik.satvikx.ui.theme.SurfaceVariantDark
@@ -131,7 +128,7 @@ fun ImportPlaylistDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SurfaceDark,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(24.dp),
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -139,15 +136,15 @@ fun ImportPlaylistDialog(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = ArcCyan.copy(alpha = 0.15f),
-                    border = BorderStroke(1.dp, ArcCyanBright),
-                    modifier = Modifier.size(42.dp)
+                    color = SpotifyGreen.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.7f)),
+                    modifier = Modifier.size(40.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.Download,
                             contentDescription = null,
-                            tint = ArcCyanBright,
+                            tint = SpotifyGreen,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -156,18 +153,15 @@ fun ImportPlaylistDialog(
                 Column {
                     Text(
                         text = if (payload == null) "Import Playlist" else "Shared Playlist",
-                        style = MaterialTheme.typography.titleMedium.copy(
+                        style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
                         )
                     )
                     Text(
-                        text = if (payload == null) "PASTE LINK OR CODE" else "PREVIEW & SAVE",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            color = ArcCyanBright,
-                            fontSize = 9.sp
-                        )
+                        text = if (payload == null) "Paste a shared link or code" else "Preview & save to your library",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SpotifyGreen
                     )
                 }
             }
@@ -176,10 +170,10 @@ fun ImportPlaylistDialog(
             Column(modifier = Modifier.fillMaxWidth()) {
                 if (payload == null) {
                     Text(
-                        text = "Paste a shared playlist link (satvikx://playlist...) or enter an STKPL code to import tracks.",
+                        text = "Paste a friend's shared playlist link or STKPL code to preview and add all tracks.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary,
-                        lineHeight = 17.sp
+                        lineHeight = 18.sp
                     )
 
                     Spacer(modifier = Modifier.height(14.dp))
@@ -191,22 +185,22 @@ fun ImportPlaylistDialog(
                             errorMessage = null
                         },
                         placeholder = {
-                            Text("satvikx://playlist?data=... or STKPL:...", color = TextTertiary, fontSize = 12.sp)
+                            Text("Paste playlist link or code", color = TextTertiary, fontSize = 13.sp)
                         },
                         maxLines = 3,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(14.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = ArcCyanBright,
-                            unfocusedBorderColor = StarkBorder,
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedContainerColor = SurfaceElevated.copy(alpha = 0.4f),
-                            unfocusedContainerColor = SurfaceElevated.copy(alpha = 0.2f)
+                            focusedBorderColor = SpotifyGreen,
+                            unfocusedBorderColor = Color(0xFF333333),
+                            focusedTextColor = TextPrimary,
+                            unfocusedTextColor = TextPrimary,
+                            focusedContainerColor = SurfaceElevated,
+                            unfocusedContainerColor = SurfaceElevated.copy(alpha = 0.7f)
                         )
                     )
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -215,30 +209,30 @@ fun ImportPlaylistDialog(
                         OutlinedButton(
                             onClick = { pasteFromClipboard() },
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, SurfaceVariantDark)
+                            shape = CircleShape,
+                            border = BorderStroke(1.dp, Color(0xFF3E3E3E))
                         ) {
                             Icon(
                                 imageVector = Icons.Default.ContentPaste,
                                 contentDescription = null,
                                 modifier = Modifier.size(14.dp),
-                                tint = ArcCyanBright
+                                tint = TextPrimary
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("PASTE", fontSize = 12.sp, color = ArcCyanBright)
+                            Text("Paste", fontSize = 13.sp, color = TextPrimary, fontWeight = FontWeight.SemiBold)
                         }
 
                         Button(
                             onClick = { processInput(rawInputText) },
                             enabled = rawInputText.isNotBlank(),
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = CircleShape,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = SpotifyGreen,
                                 contentColor = Color.Black
                             )
                         ) {
-                            Text("DECODE", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text("Preview", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                     }
 
@@ -246,9 +240,9 @@ fun ImportPlaylistDialog(
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = errorMessage!!,
-                            color = Color(0xFFFF5252),
-                            fontSize = 11.5.sp,
-                            lineHeight = 15.sp
+                            color = AccentPink,
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp
                         )
                     }
                 } else {
@@ -256,28 +250,26 @@ fun ImportPlaylistDialog(
 
                     // Editable Playlist Name
                     Text(
-                        text = "PLAYLIST TITLE",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 9.sp,
-                            color = ArcCyanBright
+                        text = "Playlist Name",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            color = TextSecondary
                         )
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
                         value = playlistTitle,
                         onValueChange = { playlistTitle = it },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = SpotifyGreen,
-                            unfocusedBorderColor = StarkBorder,
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedContainerColor = SurfaceElevated.copy(alpha = 0.4f),
-                            unfocusedContainerColor = SurfaceElevated.copy(alpha = 0.2f)
+                            unfocusedBorderColor = Color(0xFF333333),
+                            focusedTextColor = TextPrimary,
+                            unfocusedTextColor = TextPrimary,
+                            focusedContainerColor = SurfaceElevated,
+                            unfocusedContainerColor = SurfaceElevated.copy(alpha = 0.7f)
                         )
                     )
 
@@ -296,17 +288,17 @@ fun ImportPlaylistDialog(
                             )
                         )
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = SpotifyGreen.copy(alpha = 0.15f)
+                            shape = CircleShape,
+                            color = SpotifyGreen.copy(alpha = 0.16f)
                         ) {
                             Text(
-                                text = "${currentPayload.tracks.size} tracks",
+                                text = "${currentPayload.tracks.size} songs",
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 10.sp,
+                                    fontSize = 10.5.sp,
                                     color = SpotifyGreen
                                 ),
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
                         }
                     }
@@ -315,9 +307,9 @@ fun ImportPlaylistDialog(
 
                     // Track List Preview Box
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = SurfaceElevated,
-                        border = BorderStroke(0.6.dp, SurfaceVariantDark),
+                        border = BorderStroke(0.8.dp, Color(0xFF2E2E2E)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = 240.dp)
@@ -332,19 +324,18 @@ fun ImportPlaylistDialog(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(SurfaceDark.copy(alpha = 0.6f))
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(SurfaceDark.copy(alpha = 0.7f))
                                         .padding(8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
                                         text = "${index + 1}",
                                         style = MaterialTheme.typography.labelSmall.copy(
-                                            fontFamily = FontFamily.Monospace,
                                             color = TextTertiary,
-                                            fontSize = 11.sp
+                                            fontSize = 11.5.sp
                                         ),
-                                        modifier = Modifier.width(20.dp)
+                                        modifier = Modifier.width(22.dp)
                                     )
 
                                     if (trackDto.thumbnailUrl.isNotBlank()) {
@@ -415,7 +406,7 @@ fun ImportPlaylistDialog(
                         containerColor = SpotifyGreen,
                         contentColor = Color.Black
                     ),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = CircleShape
                 ) {
                     Icon(
                         imageVector = Icons.Default.Download,
@@ -423,7 +414,7 @@ fun ImportPlaylistDialog(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("SAVE TO LIBRARY", fontWeight = FontWeight.Bold)
+                    Text("Save to Library", fontWeight = FontWeight.Bold)
                 }
             }
         },
@@ -436,8 +427,8 @@ fun ImportPlaylistDialog(
                             onPlayPreview(trackEntities)
                             onDismiss()
                         },
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, SurfaceVariantDark)
+                        shape = CircleShape,
+                        border = BorderStroke(1.dp, Color(0xFF3E3E3E))
                     ) {
                         Icon(
                             imageVector = Icons.Default.PlayArrow,
@@ -446,12 +437,12 @@ fun ImportPlaylistDialog(
                             tint = SpotifyGreen
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("PLAY", color = TextSecondary)
+                        Text("Play", color = TextPrimary, fontWeight = FontWeight.SemiBold)
                     }
                 }
 
                 TextButton(onClick = onDismiss) {
-                    Text("CANCEL", color = TextSecondary)
+                    Text("Cancel", color = TextSecondary, fontWeight = FontWeight.Medium)
                 }
             }
         }

@@ -2,20 +2,28 @@ package com.satvik.satvikx.ui.navigation
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,11 +42,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import com.satvik.satvikx.R
 import com.satvik.satvikx.data.local.entity.TrackEntity
 import com.satvik.satvikx.ui.components.AddToPlaylistDialog
 import com.satvik.satvikx.ui.components.BottomMiniPlayer
@@ -58,8 +70,11 @@ import com.satvik.satvikx.ui.screens.HomeScreen
 import com.satvik.satvikx.ui.screens.PlaylistsScreen
 import com.satvik.satvikx.ui.screens.RecentsScreen
 import com.satvik.satvikx.ui.screens.SearchScreen
+import com.satvik.satvikx.ui.screens.WelcomeScreen
 import com.satvik.satvikx.ui.theme.BackgroundDark
+import com.satvik.satvikx.ui.theme.SpotifyGreen
 import com.satvik.satvikx.ui.theme.SurfaceDark
+import com.satvik.satvikx.ui.viewmodel.AuthViewModel
 import com.satvik.satvikx.ui.viewmodel.BlendViewModel
 import com.satvik.satvikx.ui.viewmodel.HomeViewModel
 import com.satvik.satvikx.ui.viewmodel.LibraryViewModel
@@ -73,7 +88,75 @@ fun RootNavigationHost(
     libraryViewModel: LibraryViewModel = hiltViewModel(),
     searchViewModel: SearchViewModel = hiltViewModel(),
     homeViewModel: HomeViewModel = hiltViewModel(),
-    blendViewModel: BlendViewModel = hiltViewModel()
+    blendViewModel: BlendViewModel = hiltViewModel(),
+    authViewModel: AuthViewModel = hiltViewModel()
+) {
+    val currentUser by authViewModel.currentUser.collectAsStateWithLifecycle()
+    val isAuthLoading by authViewModel.isLoading.collectAsStateWithLifecycle()
+
+    val authGateState = when {
+        currentUser != null -> 2
+        isAuthLoading -> 0
+        else -> 1
+    }
+
+    Crossfade(
+        targetState = authGateState,
+        animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
+        label = "root_auth_gate"
+    ) { gate ->
+        when (gate) {
+            0 -> {
+                // Sleek splash hold while restoring local profile
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(BackgroundDark),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_satvikx_logo),
+                            contentDescription = "SatvikX",
+                            modifier = Modifier
+                                .size(84.dp)
+                                .clip(RoundedCornerShape(24.dp))
+                        )
+                        Spacer(modifier = Modifier.height(24.dp))
+                        CircularProgressIndicator(
+                            color = SpotifyGreen,
+                            strokeWidth = 2.5.dp,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                }
+            }
+
+            1 -> {
+                WelcomeScreen(authViewModel = authViewModel)
+            }
+
+            else -> {
+                AuthenticatedMainContent(
+                    playerViewModel = playerViewModel,
+                    libraryViewModel = libraryViewModel,
+                    searchViewModel = searchViewModel,
+                    homeViewModel = homeViewModel,
+                    blendViewModel = blendViewModel
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AuthenticatedMainContent(
+    playerViewModel: PlayerViewModel,
+    libraryViewModel: LibraryViewModel,
+    searchViewModel: SearchViewModel,
+    homeViewModel: HomeViewModel,
+    blendViewModel: BlendViewModel
 ) {
     val coroutineScope = rememberCoroutineScope()
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { Screen.bottomNavItems.size })

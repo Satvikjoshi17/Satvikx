@@ -121,6 +121,7 @@ class PlaybackConnectionManager @Inject constructor(
         if (session != null) {
             currentPlaylist = session.queue.toMutableList()
             isPlaylistPlayback = session.isPlaylist
+            activePlaylistId = session.activePlaylistId
             _playbackState.update {
                 it.copy(
                     currentTrack = session.track,
@@ -135,14 +136,19 @@ class PlaybackConnectionManager @Inject constructor(
             }
             scope.launch {
                 val fullQueue = playbackSessionManager.restoreFullQueue()
-                if (fullQueue.isNotEmpty()) {
+                if (fullQueue.isNotEmpty() && mediaController?.isPlaying != true && mediaController?.mediaItemCount == 0) {
                     currentPlaylist = fullQueue.toMutableList()
                     isPlaylistPlayback = session.isPlaylist
-                    val safeIdx = session.queueIndex.coerceIn(0, fullQueue.size - 1)
+                    activePlaylistId = session.activePlaylistId
+                    val matchedIdx = fullQueue.indexOfFirst { it.id == session.track.id }
+                    val safeIdx = if (matchedIdx >= 0) matchedIdx else session.queueIndex.coerceIn(0, fullQueue.size - 1)
+                    val restoredTrack = fullQueue[safeIdx]
                     _playbackState.update {
                         it.copy(
+                            currentTrack = restoredTrack,
                             queue = fullQueue,
                             currentQueueIndex = safeIdx,
+                            playbackPositionMs = session.positionMs,
                             isPlaylistPlayback = isPlaylistPlayback
                         )
                     }
@@ -230,14 +236,21 @@ class PlaybackConnectionManager @Inject constructor(
                 return@launch
             }
 
-            val queueToSet = if (playlist.isNotEmpty()) {
-                playlist.map { if (it.id == playableTrack.id) playableTrack else it }
+            val queueToSet = if (initialQueue.isNotEmpty()) {
+                initialQueue.map { if (it.id == playableTrack.id) playableTrack else it }
             } else {
                 listOf(playableTrack)
             }
 
             currentPlaylist = queueToSet.toMutableList()
             val targetIndex = currentPlaylist.indexOfFirst { it.id == playableTrack.id }.coerceAtLeast(0)
+
+            // Persist all tracks in the active queue so restoreFullQueue() can always restore every song
+            withContext(Dispatchers.IO) {
+                try {
+                    trackDao.insertTracksIgnore(currentPlaylist)
+                } catch (_: Exception) {}
+            }
 
             // Proactively resolve the immediate next track so gapless transition never encounters Uri.EMPTY
             val nextTrack = currentPlaylist.getOrNull(targetIndex + 1)
@@ -331,14 +344,21 @@ class PlaybackConnectionManager @Inject constructor(
                 return@launch
             }
 
-            val queueToSet = if (playlist.isNotEmpty()) {
-                playlist.map { if (it.id == playableTrack.id) playableTrack else it }
+            val queueToSet = if (initialQueue.isNotEmpty()) {
+                initialQueue.map { if (it.id == playableTrack.id) playableTrack else it }
             } else {
                 listOf(playableTrack)
             }
 
             currentPlaylist = queueToSet.toMutableList()
             val targetIndex = currentPlaylist.indexOfFirst { it.id == playableTrack.id }.coerceAtLeast(0)
+
+            // Persist all tracks in the active queue so restoreFullQueue() can always restore every song
+            withContext(Dispatchers.IO) {
+                try {
+                    trackDao.insertTracksIgnore(currentPlaylist)
+                } catch (_: Exception) {}
+            }
             val mediaItems = currentPlaylist.map { buildMediaItem(it) }
 
             controller?.let { c ->
@@ -397,12 +417,20 @@ class PlaybackConnectionManager @Inject constructor(
     fun playPause() {
         val controller = mediaController
         if (controller != null) {
-            if (controller.currentMediaItem == null && _playbackState.value.currentTrack != null) {
-                // Resume from restored session state
+            val currentUri = controller.currentMediaItem?.localConfiguration?.uri
+            val hasUnplayableOrNoItem = controller.currentMediaItem == null || currentUri == null || currentUri == Uri.EMPTY
+            if (hasUnplayableOrNoItem && _playbackState.value.currentTrack != null) {
+                // Resume from restored session state with full queue and playlist context
                 val track = _playbackState.value.currentTrack!!
                 val queue = _playbackState.value.queue.ifEmpty { listOf(track) }
                 val startPos = _playbackState.value.playbackPositionMs
-                resumePlayback(track, queue, startPos)
+                resumePlayback(
+                    track = track,
+                    playlist = queue,
+                    startPositionMs = startPos,
+                    isUserPlaylist = isPlaylistPlayback,
+                    playlistId = activePlaylistId
+                )
                 return
             }
             if (controller.isPlaying) {
@@ -415,7 +443,13 @@ class PlaybackConnectionManager @Inject constructor(
             }
         } else {
             _playbackState.value.currentTrack?.let { track ->
-                resumePlayback(track, _playbackState.value.queue, _playbackState.value.playbackPositionMs)
+                resumePlayback(
+                    track = track,
+                    playlist = _playbackState.value.queue,
+                    startPositionMs = _playbackState.value.playbackPositionMs,
+                    isUserPlaylist = isPlaylistPlayback,
+                    playlistId = activePlaylistId
+                )
             }
         }
     }
@@ -1041,8 +1075,8 @@ class PlaybackConnectionManager @Inject constructor(
         val controller = mediaController ?: return
         val currentMediaItem = controller.currentMediaItem
 
-        if (currentMediaItem == null) {
-            // Player is idle / empty. Maintain restored session in UI if present.
+        if (controller.mediaItemCount == 0 || currentMediaItem == null) {
+            // Player is idle / empty. Maintain restored session in UI without overwriting saved session.
             if (_playbackState.value.currentTrack != null) {
                 _playbackState.update {
                     it.copy(
@@ -1050,8 +1084,8 @@ class PlaybackConnectionManager @Inject constructor(
                         isBuffering = false
                     )
                 }
-                return
             }
+            return
         }
 
         // Proactively synchronize queue from controller if currentPlaylist is empty or lacks the active track
@@ -1218,7 +1252,8 @@ class PlaybackConnectionManager @Inject constructor(
             queue = currentPlaylist,
             queueIndex = _playbackState.value.currentQueueIndex,
             positionMs = _playbackState.value.playbackPositionMs,
-            isPlaylist = isPlaylistPlayback
+            isPlaylist = isPlaylistPlayback,
+            activePlaylistId = activePlaylistId
         )
     }
 
@@ -1326,9 +1361,8 @@ class PlaybackConnectionManager @Inject constructor(
             // Complete telemetry for previous song if transitioning
             finalizeActiveTrackTelemetry(isSkipped = reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK)
 
-            if (currentIndex !in currentPlaylist.indices || currentPlaylist.none { it.id == mediaItem?.mediaId }) {
-                syncPlaybackState()
-            }
+            // Synchronize UI & playbackState FIRST so savePlaybackSession() persists the NEW active track and queueIndex
+            syncPlaybackState()
 
             if (currentIndex in currentPlaylist.indices) {
                 val track = currentPlaylist[currentIndex]
@@ -1362,6 +1396,7 @@ class PlaybackConnectionManager @Inject constructor(
                             controller.prepare()
                             controller.play()
                             _playbackState.update { it.copy(currentTrack = resolved, isBuffering = false) }
+                            savePlaybackSession()
                         }
                     }
                 }
@@ -1374,7 +1409,6 @@ class PlaybackConnectionManager @Inject constructor(
                     extendAutoplayQueue(track)
                 }
             }
-            syncPlaybackState()
         }
 
         override fun onPositionDiscontinuity(

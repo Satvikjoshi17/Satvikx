@@ -21,10 +21,8 @@ class AuthViewModel @Inject constructor(
 ) : ViewModel() {
 
     val currentUser: StateFlow<UserProfile?> = authRepository.currentUser
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val isLoading: StateFlow<Boolean> = authRepository.isLoading
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     val syncState: StateFlow<SyncState> = cloudSyncRepository.syncState
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SyncState.Idle)

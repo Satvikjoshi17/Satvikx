@@ -176,46 +176,6 @@ class PlaybackService : MediaSessionService() {
             .setSessionActivity(sessionActivityPendingIntent)
             .setCallback(MediaSessionCallback())
             .build()
-
-        // 7. Auto-restore last session if player is empty (e.g. system service restart under memory pressure)
-        restoreSessionIfEmpty()
-    }
-
-    private fun restoreSessionIfEmpty() {
-        val p = player ?: return
-        if (p.mediaItemCount == 0) {
-            val session = playbackSessionManager.getLastPlaybackSession()
-            if (session != null && session.queue.isNotEmpty()) {
-                val targetIdx = session.queueIndex.coerceIn(0, session.queue.size - 1)
-                val mediaItems = session.queue.map { track ->
-                    val uri = when {
-                        !track.localPath.isNullOrBlank() -> {
-                            if (track.localPath.startsWith("file://")) android.net.Uri.parse(track.localPath)
-                            else android.net.Uri.fromFile(java.io.File(track.localPath))
-                        }
-                        !track.streamUrl.isNullOrBlank() -> android.net.Uri.parse(track.streamUrl)
-                        else -> android.net.Uri.EMPTY
-                    }
-                    MediaItem.Builder()
-                        .setMediaId(track.id)
-                        .setUri(uri)
-                        .setMediaMetadata(
-                            MediaMetadata.Builder()
-                                .setTitle(track.title)
-                                .setArtist(track.artist)
-                                .setAlbumTitle("SatvikX")
-                                .setArtworkUri(if (track.thumbnailUrl.isNotBlank()) android.net.Uri.parse(track.thumbnailUrl) else null)
-                                .setExtras(Bundle().apply {
-                                    putLong("duration_seconds", track.durationSeconds)
-                                })
-                                .build()
-                        )
-                        .build()
-                }
-                p.setMediaItems(mediaItems, targetIdx, session.positionMs)
-                p.prepare()
-            }
-        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
@@ -328,8 +288,11 @@ class PlaybackService : MediaSessionService() {
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         val activePlayer = player
-        if (activePlayer != null) {
-            playbackSessionManager.savePosition(activePlayer.currentPosition.coerceAtLeast(0L))
+        if (activePlayer != null && activePlayer.mediaItemCount > 0 && activePlayer.currentMediaItem != null) {
+            playbackSessionManager.savePositionAndIndex(
+                queueIndex = activePlayer.currentMediaItemIndex,
+                positionMs = activePlayer.currentPosition.coerceAtLeast(0L)
+            )
         }
         // Keep service alive if media is actively playing or buffering
         if (activePlayer == null || (!activePlayer.playWhenReady && activePlayer.playbackState != Player.STATE_BUFFERING)) {
@@ -340,8 +303,11 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         val activePlayer = player
-        if (activePlayer != null) {
-            playbackSessionManager.savePosition(activePlayer.currentPosition.coerceAtLeast(0L))
+        if (activePlayer != null && activePlayer.mediaItemCount > 0 && activePlayer.currentMediaItem != null) {
+            playbackSessionManager.savePositionAndIndex(
+                queueIndex = activePlayer.currentMediaItemIndex,
+                positionMs = activePlayer.currentPosition.coerceAtLeast(0L)
+            )
         }
         serviceScope.cancel()
         try {
@@ -386,19 +352,24 @@ class PlaybackService : MediaSessionService() {
             val trackId = mediaItem?.mediaId ?: return
             val metadata = mediaItem.mediaMetadata
             val duration = (metadata.extras?.getLong("duration_seconds") ?: 0L).coerceAtLeast(0L)
+            val localUri = mediaItem.localConfiguration?.uri ?: mediaItem.requestMetadata.mediaUri
+            val isLocalFile = localUri?.scheme == "file"
+            val currentIdx = player?.currentMediaItemIndex ?: 0
+            val currentPos = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
             val currentTrack = com.satvik.satvikx.data.local.entity.TrackEntity(
                 id = trackId,
                 title = metadata.title?.toString() ?: "Unknown Title",
                 artist = metadata.artist?.toString() ?: "Unknown Artist",
                 durationSeconds = duration,
-                thumbnailUrl = metadata.artworkUri?.toString() ?: ""
+                thumbnailUrl = metadata.artworkUri?.toString() ?: "",
+                localPath = if (isLocalFile) localUri?.path else null,
+                isDownloaded = isLocalFile
             )
-            playbackSessionManager.saveSession(
+            // Update active track & index WITHOUT wiping persisted playlist queue or isPlaylist flag
+            playbackSessionManager.updateCurrentTrack(
                 track = currentTrack,
-                queue = listOf(currentTrack),
-                queueIndex = player?.currentMediaItemIndex ?: 0,
-                positionMs = 0L,
-                isPlaylist = false
+                queueIndex = currentIdx,
+                positionMs = currentPos
             )
             serviceScope.launch {
                 try {

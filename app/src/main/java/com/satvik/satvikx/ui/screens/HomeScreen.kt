@@ -132,7 +132,6 @@ fun HomeScreen(
     val context = LocalContext.current
     val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
     val currentUser by authViewModel.currentUser.collectAsStateWithLifecycle()
-    val isAuthLoading by authViewModel.isLoading.collectAsStateWithLifecycle()
 
     var selectedTrackForOptions by remember { mutableStateOf<TrackEntity?>(null) }
     var trackForAddToPlaylist by remember { mutableStateOf<TrackEntity?>(null) }
@@ -143,8 +142,6 @@ fun HomeScreen(
         mutableStateOf(lastSeenVersion < BuildConfig.VERSION_CODE)
     }
     var showAuthDialog by remember { mutableStateOf(false) }
-    val isMandatoryOnboarding = currentUser == null && !isAuthLoading
-    val shouldShowAuthDialog = showAuthDialog || isMandatoryOnboarding
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val syncState by authViewModel.syncState.collectAsStateWithLifecycle()
 
@@ -880,17 +877,17 @@ fun HomeScreen(
         )
     }
 
-    // Stark ID & Cloud Sync Authentication Dialog (Mandatory on first launch / unauthenticated)
-    if (shouldShowAuthDialog) {
+    // Profile & Cloud Sync Dialog (opened when user taps avatar on Home)
+    if (showAuthDialog && currentUser != null) {
         StarkAuthDialog(
             authViewModel = authViewModel,
-            isMandatory = isMandatoryOnboarding,
+            isMandatory = false,
             onDismiss = { showAuthDialog = false }
         )
     }
 
-    // Premium "What's New in v1.0.19" Update Showcase Dialog (Shown once on first launch after update)
-    if (showWhatsNewDialog && !shouldShowAuthDialog) {
+    // Premium "What's New" Update Showcase Dialog (Shown once on first launch after update)
+    if (showWhatsNewDialog && !showAuthDialog) {
         WhatsNewDialog(
             onDismiss = {
                 whatsNewPrefs.edit().putInt("last_seen_version_code", BuildConfig.VERSION_CODE).apply()

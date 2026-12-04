@@ -96,8 +96,9 @@ import com.satvik.satvikx.ui.components.SharePlaylistDialog
 import com.satvik.satvikx.ui.components.TrackActionBottomSheet
 import com.satvik.satvikx.ui.components.TrackItem
 import com.satvik.satvikx.ui.components.isolateHorizontalScroll
-import com.satvik.satvikx.ui.theme.ArcCyanBright
 import com.satvik.satvikx.ui.theme.SpotifyGreen
+import com.satvik.satvikx.ui.theme.SurfaceDark
+import com.satvik.satvikx.ui.theme.SurfaceElevated
 import com.satvik.satvikx.ui.viewmodel.AuthViewModel
 import com.satvik.satvikx.ui.viewmodel.BlendViewModel
 import com.satvik.satvikx.ui.viewmodel.LibraryViewModel
@@ -246,7 +247,8 @@ fun PlaylistsScreen(
 
                     DropdownMenu(
                         expanded = showPlaylistHeaderMenu,
-                        onDismissRequest = { showPlaylistHeaderMenu = false }
+                        onDismissRequest = { showPlaylistHeaderMenu = false },
+                        modifier = Modifier.background(SurfaceElevated)
                     ) {
                         if (activePlaylist.tracks.isNotEmpty()) {
                             DropdownMenuItem(
@@ -572,11 +574,14 @@ fun PlaylistsScreen(
                         modifier = Modifier
                             .size(32.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF535353)),
+                            .background(Color(0xFF282828)),
                         contentAlignment = Alignment.Center
                     ) {
+                        val avatarText = currentUser?.avatarUrl?.ifBlank { null }
+                            ?: currentUser?.displayName?.trim()?.take(1)?.uppercase()?.ifBlank { null }
+                            ?: "S"
                         Text(
-                            text = "S",
+                            text = avatarText,
                             style = MaterialTheme.typography.titleSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp
@@ -775,13 +780,13 @@ fun PlaylistsScreen(
                                 modifier = Modifier
                                     .size(64.dp)
                                     .clip(RoundedCornerShape(4.dp))
-                                    .background(Color(0xFF282828)),
+                                    .background(SpotifyGreen.copy(alpha = 0.14f)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Download,
                                     contentDescription = "Import Shared Playlist",
-                                    tint = ArcCyanBright,
+                                    tint = SpotifyGreen,
                                     modifier = Modifier.size(28.dp)
                                 )
                             }
@@ -922,36 +927,38 @@ fun PlaylistsScreen(
         ModalBottomSheet(
             onDismissRequest = { showBlendHubSheet = false },
             sheetState = blendHubSheetState,
-            containerColor = Color(0xFF242424)
+            containerColor = SurfaceDark
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 16.dp)
+                    .padding(horizontal = 24.dp, vertical = 12.dp)
             ) {
                 Text(
                     text = "Create a Blend",
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp
+                        fontSize = 22.sp
                     ),
                     color = Color.White
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "A shared playlist made for two, updated daily with songs you both love.",
+                    text = "A shared playlist made for two, fused from the songs you both love.",
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp),
-                    color = Color(0xFFA7A7A7)
+                    color = Color(0xFFB3B3B3)
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // Invite Friend
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF2E2E2E),
+                    shape = RoundedCornerShape(16.dp),
+                    color = SurfaceElevated,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF323232)),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
                         .clickable {
                             showBlendHubSheet = false
                             showCreateBlendDialog = true
@@ -963,29 +970,31 @@ fun PlaylistsScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(42.dp)
                                 .clip(CircleShape)
-                                .background(SpotifyGreen.copy(alpha = 0.15f)),
+                                .background(SpotifyGreen.copy(alpha = 0.14f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(Icons.Default.GroupAdd, contentDescription = null, tint = SpotifyGreen, modifier = Modifier.size(22.dp))
                         }
-                        Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Invite a Friend", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Color.White)
-                            Text("Share an invite code or join an active room", style = MaterialTheme.typography.bodySmall, color = Color(0xFFA7A7A7))
+                            Text("Share a direct Blend link or code", style = MaterialTheme.typography.bodySmall, color = Color(0xFFB3B3B3))
                         }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Join with Code
+                // Join with Link or Code
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF2E2E2E),
+                    shape = RoundedCornerShape(16.dp),
+                    color = SurfaceElevated,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF323232)),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
                         .clickable {
                             showBlendHubSheet = false
                             showJoinBlendDialog = true
@@ -997,17 +1006,17 @@ fun PlaylistsScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(42.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF38BDF8).copy(alpha = 0.15f)),
+                                .background(SpotifyGreen.copy(alpha = 0.14f)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.Hub, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(22.dp))
+                            Icon(Icons.Default.Hub, contentDescription = null, tint = SpotifyGreen, modifier = Modifier.size(22.dp))
                         }
-                        Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Enter Invite Code", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Color.White)
-                            Text("Join a friend's blend with their 6-digit code", style = MaterialTheme.typography.bodySmall, color = Color(0xFFA7A7A7))
+                            Text("Join with Invite", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Color.White)
+                            Text("Paste a friend's Blend link or code", style = MaterialTheme.typography.bodySmall, color = Color(0xFFB3B3B3))
                         }
                     }
                 }
@@ -1016,10 +1025,12 @@ fun PlaylistsScreen(
 
                 // Artist Blend
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF2E2E2E),
+                    shape = RoundedCornerShape(16.dp),
+                    color = SurfaceElevated,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF323232)),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
                         .clickable {
                             showBlendHubSheet = false
                             showArtistBlendSheet = true
@@ -1031,17 +1042,17 @@ fun PlaylistsScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(42.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFFF59E0B).copy(alpha = 0.15f)),
+                                .background(Color(0xFFFFB300).copy(alpha = 0.14f)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.Stars, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(22.dp))
+                            Icon(Icons.Default.Stars, contentDescription = null, tint = Color(0xFFFFB300), modifier = Modifier.size(22.dp))
                         }
-                        Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Artist Blend", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Color.White)
-                            Text("Blend your music taste with verified flagship artists", style = MaterialTheme.typography.bodySmall, color = Color(0xFFA7A7A7))
+                            Text("Blend your music taste with flagship artists", style = MaterialTheme.typography.bodySmall, color = Color(0xFFB3B3B3))
                         }
                     }
                 }
@@ -1102,13 +1113,13 @@ fun PlaylistsScreen(
     if (showCreateDialog) {
         AlertDialog(
             onDismissRequest = { showCreateDialog = false },
-            containerColor = Color(0xFF282828),
+            containerColor = SurfaceDark,
+            shape = RoundedCornerShape(24.dp),
             title = {
                 Text(
                     text = "Give your playlist a name",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold
                     ),
                     color = Color.White
                 )
@@ -1120,11 +1131,12 @@ fun PlaylistsScreen(
                         onValueChange = { newPlaylistName = it },
                         placeholder = { Text("My playlist #1", color = Color(0xFFA7A7A7)) },
                         singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = SpotifyGreen,
                             unfocusedBorderColor = Color(0xFF3E3E3E),
-                            focusedContainerColor = Color(0xFF1E1E1E),
-                            unfocusedContainerColor = Color(0xFF1E1E1E),
+                            focusedContainerColor = SurfaceElevated,
+                            unfocusedContainerColor = SurfaceElevated,
                             focusedTextColor = Color.White,
                             unfocusedTextColor = Color.White
                         ),
@@ -1143,13 +1155,13 @@ fun PlaylistsScreen(
                         Icon(
                             imageVector = Icons.Default.Download,
                             contentDescription = null,
-                            tint = ArcCyanBright,
+                            tint = SpotifyGreen,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "Have a link or code? Import Playlist",
-                            color = ArcCyanBright,
+                            color = SpotifyGreen,
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold)
                         )
                     }
@@ -1169,7 +1181,7 @@ fun PlaylistsScreen(
                         containerColor = SpotifyGreen,
                         contentColor = Color.Black
                     ),
-                    shape = RoundedCornerShape(20.dp)
+                    shape = CircleShape
                 ) {
                     Text("Create", fontWeight = FontWeight.Bold)
                 }
@@ -1186,13 +1198,13 @@ fun PlaylistsScreen(
     if (playlistToRename != null) {
         AlertDialog(
             onDismissRequest = { playlistToRename = null },
-            containerColor = Color(0xFF282828),
+            containerColor = SurfaceDark,
+            shape = RoundedCornerShape(24.dp),
             title = {
                 Text(
                     text = "Rename playlist",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold
                     ),
                     color = Color.White
                 )
@@ -1202,11 +1214,12 @@ fun PlaylistsScreen(
                     value = renameInput,
                     onValueChange = { renameInput = it },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = SpotifyGreen,
                         unfocusedBorderColor = Color(0xFF3E3E3E),
-                        focusedContainerColor = Color(0xFF1E1E1E),
-                        unfocusedContainerColor = Color(0xFF1E1E1E),
+                        focusedContainerColor = SurfaceElevated,
+                        unfocusedContainerColor = SurfaceElevated,
                         focusedTextColor = Color.White,
                         unfocusedTextColor = Color.White
                     ),
@@ -1226,7 +1239,7 @@ fun PlaylistsScreen(
                         containerColor = SpotifyGreen,
                         contentColor = Color.Black
                     ),
-                    shape = RoundedCornerShape(20.dp)
+                    shape = CircleShape
                 ) {
                     Text("Save", fontWeight = FontWeight.Bold)
                 }
@@ -1462,7 +1475,8 @@ private fun SpotifyPlaylistRow(
 
             DropdownMenu(
                 expanded = isMenuExpanded,
-                onDismissRequest = onDismissMenu
+                onDismissRequest = onDismissMenu,
+                modifier = Modifier.background(SurfaceElevated)
             ) {
                 if (playlistWithTracks.tracks.isNotEmpty()) {
                     DropdownMenuItem(

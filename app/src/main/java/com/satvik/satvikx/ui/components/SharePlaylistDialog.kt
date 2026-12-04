@@ -47,7 +47,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -56,8 +55,6 @@ import com.satvik.satvikx.data.local.entity.PlaylistWithTracks
 import com.satvik.satvikx.data.repository.PlaylistShareManager
 import com.satvik.satvikx.data.repository.SharedPlaylistPayload
 import com.satvik.satvikx.data.repository.toSharedTrackDto
-import com.satvik.satvikx.ui.theme.ArcCyan
-import com.satvik.satvikx.ui.theme.ArcCyanBright
 import com.satvik.satvikx.ui.theme.SpotifyGreen
 import com.satvik.satvikx.ui.theme.SurfaceDark
 import com.satvik.satvikx.ui.theme.SurfaceElevated
@@ -121,7 +118,7 @@ fun SharePlaylistDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SurfaceDark,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(24.dp),
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -129,9 +126,9 @@ fun SharePlaylistDialog(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = SpotifyGreen.copy(alpha = 0.15f),
-                    border = BorderStroke(1.dp, SpotifyGreen),
-                    modifier = Modifier.size(42.dp)
+                    color = SpotifyGreen.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.7f)),
+                    modifier = Modifier.size(40.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -146,18 +143,15 @@ fun SharePlaylistDialog(
                 Column {
                     Text(
                         text = "Share Playlist",
-                        style = MaterialTheme.typography.titleMedium.copy(
+                        style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
                         )
                     )
                     Text(
-                        text = "DIRECT APP LINK & SMART SHARE",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            color = SpotifyGreen,
-                            fontSize = 9.sp
-                        )
+                        text = "Direct link & instant import",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SpotifyGreen
                     )
                 }
             }
@@ -227,14 +221,15 @@ fun SharePlaylistDialog(
 
                 // Clickable Link Box (Tap to copy)
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(14.dp),
                     color = SurfaceElevated,
                     border = BorderStroke(
                         width = 1.dp,
-                        color = if (isLinkCopied) SpotifyGreen else ArcCyan.copy(alpha = 0.4f)
+                        color = if (isLinkCopied) SpotifyGreen else Color(0xFF333333)
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
                         .clickable { copyToClipboard(shareLink, "SatvikX Playlist Link", "Playlist link copied to clipboard") }
                 ) {
                     Row(
@@ -251,15 +246,14 @@ fun SharePlaylistDialog(
                             Icon(
                                 imageVector = Icons.Default.Link,
                                 contentDescription = null,
-                                tint = ArcCyanBright,
+                                tint = SpotifyGreen,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = shareLink,
                                 style = MaterialTheme.typography.bodySmall.copy(
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 10.sp,
+                                    fontSize = 11.sp,
                                     color = TextSecondary
                                 ),
                                 maxLines = 1,
@@ -270,26 +264,26 @@ fun SharePlaylistDialog(
                         Spacer(modifier = Modifier.width(8.dp))
 
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = if (isLinkCopied) SpotifyGreen.copy(alpha = 0.2f) else ArcCyan.copy(alpha = 0.15f)
+                            shape = CircleShape,
+                            color = SpotifyGreen.copy(alpha = if (isLinkCopied) 0.22f else 0.14f)
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
                                     imageVector = if (isLinkCopied) Icons.Default.Check else Icons.Default.ContentCopy,
                                     contentDescription = null,
-                                    tint = if (isLinkCopied) SpotifyGreen else ArcCyanBright,
-                                    modifier = Modifier.size(11.dp)
+                                    tint = SpotifyGreen,
+                                    modifier = Modifier.size(12.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = if (isLinkCopied) "COPIED" else "COPY LINK",
+                                    text = if (isLinkCopied) "Copied" else "Copy",
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 9.sp,
-                                        color = if (isLinkCopied) SpotifyGreen else ArcCyanBright
+                                        fontSize = 10.5.sp,
+                                        color = SpotifyGreen
                                     )
                                 )
                             }
@@ -297,14 +291,15 @@ fun SharePlaylistDialog(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // Copy Raw STKPL Code Option
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable { copyToClipboard(shareCode, "SatvikX Playlist Code", "Playlist code copied to clipboard", isCode = true) }
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
+                        .padding(horizontal = 4.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
@@ -316,10 +311,9 @@ fun SharePlaylistDialog(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = if (isCodeCopied) "STKPL CODE COPIED" else "Or copy code directly ($shareCode)",
+                        text = if (isCodeCopied) "Playlist code copied" else "Or copy share code",
                         style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 11.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.5.sp,
                             color = if (isCodeCopied) SpotifyGreen else TextTertiary
                         ),
                         maxLines = 1,
@@ -335,7 +329,7 @@ fun SharePlaylistDialog(
                     containerColor = SpotifyGreen,
                     contentColor = Color.Black
                 ),
-                shape = RoundedCornerShape(10.dp)
+                shape = CircleShape
             ) {
                 Icon(
                     imageVector = Icons.Default.Share,
@@ -344,14 +338,14 @@ fun SharePlaylistDialog(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "SHARE VIA APPS",
+                    text = "Share link",
                     fontWeight = FontWeight.Bold
                 )
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CLOSE", color = TextSecondary)
+                Text("Close", color = TextSecondary, fontWeight = FontWeight.Medium)
             }
         }
     )

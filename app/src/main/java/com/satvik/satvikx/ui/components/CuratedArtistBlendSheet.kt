@@ -49,7 +49,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -157,25 +156,24 @@ fun CuratedArtistBlendSheet(
                         label = {
                             Text(
                                 text = cat,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                 )
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
                             containerColor = SurfaceElevated,
-                            selectedContainerColor = SpotifyGreen.copy(alpha = 0.2f),
-                            labelColor = TextSecondary,
-                            selectedLabelColor = SpotifyGreen
+                            selectedContainerColor = SpotifyGreen,
+                            labelColor = TextPrimary,
+                            selectedLabelColor = Color.Black
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true,
                             selected = isSelected,
-                            borderColor = SurfaceVariantDark,
+                            borderColor = Color(0xFF343434),
                             selectedBorderColor = SpotifyGreen
                         ),
-                        shape = RoundedCornerShape(20.dp)
+                        shape = CircleShape
                     )
                 }
             }
@@ -313,8 +311,9 @@ fun CuratedArtistBlendSheet(
                 enabled = selectedCount in 1..3 && !uiState.isGenerating,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .height(50.dp)
                     .padding(horizontal = 16.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = SpotifyGreen,
                     contentColor = Color.Black,
@@ -330,12 +329,12 @@ fun CuratedArtistBlendSheet(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "CREATING BLEND...",
+                        text = "Creating Blend...",
                         fontWeight = FontWeight.Bold
                     )
                 } else {
                     Text(
-                        text = if (selectedCount == 0) "SELECT ARTISTS (UP TO 3)" else "CREATE BLEND ($selectedCount/3)",
+                        text = if (selectedCount == 0) "Select artists (up to 3)" else "Create Blend ($selectedCount/3)",
                         fontWeight = FontWeight.Bold
                     )
                 }

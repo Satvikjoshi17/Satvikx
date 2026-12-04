@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,12 +24,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CloudDone
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Stars
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -49,29 +49,27 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.satvik.satvikx.ui.theme.AccentPink
-import com.satvik.satvikx.ui.theme.ArcCyan
-import com.satvik.satvikx.ui.theme.ArcCyanBright
+import com.satvik.satvikx.BuildConfig
+import com.satvik.satvikx.R
 import com.satvik.satvikx.ui.theme.SpotifyGreen
-import com.satvik.satvikx.ui.theme.StarkBorder
-import com.satvik.satvikx.ui.theme.StarkGold
 import com.satvik.satvikx.ui.theme.SurfaceDark
 import com.satvik.satvikx.ui.theme.SurfaceElevated
+import com.satvik.satvikx.ui.theme.SurfaceVariantDark
 import com.satvik.satvikx.ui.theme.TextPrimary
 import com.satvik.satvikx.ui.theme.TextSecondary
 import com.satvik.satvikx.ui.theme.TextTertiary
 
 /**
- * Premium "What's New in v1.0.19" Update Showcase Dialog.
- * Displays high-tech Spotify/J.A.R.V.I.S. styling with tactile haptics,
- * feature highlights, and interactive user feedback pills.
+ * Premium OLED-dark "What's New" Update Showcase Dialog aligned with SatvikX's
+ * Spotify-inspired design language, tactile feedback pills, and release highlights.
  */
 @Composable
 fun WhatsNewDialog(
@@ -83,10 +81,10 @@ fun WhatsNewDialog(
     var feedbackSubmitted by remember { mutableStateOf(false) }
 
     val feedbackOptions = listOf(
-        "⚡ Blazing Fast",
-        "🎨 Love Portraits",
-        "💎 Perfect Sync",
-        "🚀 Smooth Navigation"
+        "⚡ Super Smooth",
+        "🎨 Love the Theme",
+        "🎧 Crisp Playback",
+        "🔗 Easy Sharing"
     )
 
     Dialog(
@@ -98,7 +96,7 @@ fun WhatsNewDialog(
         )
     ) {
         Box(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxWidth(0.92f)
                 .clip(RoundedCornerShape(26.dp))
                 .background(SurfaceDark)
@@ -107,9 +105,9 @@ fun WhatsNewDialog(
                         1.dp,
                         Brush.verticalGradient(
                             listOf(
-                                ArcCyanBright.copy(alpha = 0.55f),
-                                ArcCyan.copy(alpha = 0.2f),
-                                Color.Transparent
+                                SpotifyGreen.copy(alpha = 0.55f),
+                                Color(0xFF2E2E2E),
+                                Color(0xFF222222)
                             )
                         )
                     ),
@@ -123,20 +121,20 @@ fun WhatsNewDialog(
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Top Row: Version Tag & Close Button
+                // Top Row: Version Pill & Close Button
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = ArcCyan.copy(alpha = 0.15f),
-                        border = BorderStroke(0.7.dp, ArcCyanBright.copy(alpha = 0.5f))
+                        shape = CircleShape,
+                        color = SpotifyGreen.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.55f))
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                         ) {
                             Box(
                                 modifier = Modifier
@@ -146,12 +144,11 @@ fun WhatsNewDialog(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "v1.0.19 UPDATE",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontFamily = FontFamily.Monospace,
+                                text = "v${BuildConfig.VERSION_NAME} Update",
+                                style = MaterialTheme.typography.labelMedium.copy(
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 10.sp,
-                                    color = ArcCyanBright
+                                    fontSize = 11.sp,
+                                    color = SpotifyGreen
                                 )
                             )
                         }
@@ -162,41 +159,68 @@ fun WhatsNewDialog(
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             onDismiss()
                         },
-                        modifier = Modifier.size(30.dp)
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(SurfaceVariantDark)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Close",
-                            tint = TextTertiary,
+                            tint = TextSecondary,
                             modifier = Modifier.size(18.dp)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
-                // Brand Logo & Headline
-                SatvikXLogo(sizeDp = 46.dp, showGlow = true)
-                Spacer(modifier = Modifier.height(8.dp))
+                // Brand Logo Badge & Headline
+                Box(
+                    modifier = Modifier
+                        .size(58.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Color(0xFF010810))
+                        .border(
+                            width = 1.2.dp,
+                            brush = Brush.linearGradient(
+                                listOf(
+                                    SpotifyGreen.copy(alpha = 0.8f),
+                                    SpotifyGreen.copy(alpha = 0.2f)
+                                )
+                            ),
+                            shape = RoundedCornerShape(18.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_satvikx_logo),
+                        contentDescription = "SatvikX",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.size(38.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
                     text = "What's New in SatvikX",
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.ExtraBold,
                         color = TextPrimary,
-                        fontSize = 21.sp
+                        fontSize = 22.sp
                     )
                 )
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "A refined, ultra-fast auditory experience",
+                    text = "A cleaner, smarter music experience",
                     style = MaterialTheme.typography.bodySmall.copy(
                         color = TextSecondary,
-                        fontSize = 12.5.sp
+                        fontSize = 13.sp
                     )
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
                 // Feature Highlights
                 Column(
@@ -204,39 +228,31 @@ fun WhatsNewDialog(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     WhatsNewFeatureItem(
-                        icon = Icons.Default.Stars,
-                        iconColor = ArcCyanBright,
-                        badgeText = "VISUAL",
-                        badgeColor = ArcCyan,
-                        title = "Deezer Studio Portraits",
-                        description = "Crystal-clear artist photography and a dedicated Spotify-style artist page with top tracks and albums."
+                        icon = Icons.Default.AutoAwesome,
+                        badgeText = "Welcome",
+                        title = "All-New Welcome Screen",
+                        description = "Sleek full-screen onboarding with fast profile creation, custom avatars, and cloud account support."
                     )
 
                     WhatsNewFeatureItem(
-                        icon = Icons.Default.Home,
-                        iconColor = SpotifyGreen,
-                        badgeText = "NAVIGATION",
-                        badgeColor = SpotifyGreen,
-                        title = "Instant Home Snap-Back",
-                        description = "Tapping Home on the bottom bar immediately returns to your feed, even while browsing artist discography."
+                        icon = Icons.Default.Link,
+                        badgeText = "Sharing",
+                        title = "Direct Playlist & Blend Links",
+                        description = "Share clickable links with friends to preview, play, and import playlists or join Blends in one tap."
                     )
 
                     WhatsNewFeatureItem(
-                        icon = Icons.Default.Favorite,
-                        iconColor = AccentPink,
-                        badgeText = "LIBRARY",
-                        badgeColor = AccentPink,
-                        title = "Unified Liked Songs",
-                        description = "Merged into a single canonical playlist with automated deduplication and cloud synchronization."
+                        icon = Icons.Default.PlayCircle,
+                        badgeText = "Playback",
+                        title = "Exact Playlist Resume",
+                        description = "Reopening the app now resumes right on the last song and timestamp you played instead of restarting from track 1."
                     )
 
                     WhatsNewFeatureItem(
-                        icon = Icons.Default.CloudDone,
-                        iconColor = StarkGold,
-                        badgeText = "SYNC",
-                        badgeColor = StarkGold,
-                        title = "Real-Time Callsign Sync",
-                        description = "Profile callsigns and avatar edits now synchronize immediately to your Supabase account across devices."
+                        icon = Icons.Default.Palette,
+                        badgeText = "Theme",
+                        title = "Unified OLED Polish",
+                        description = "Cohesive dark surfaces across Downloads, Playlists, and Blend options with high-contrast status bar icons on light-mode phones."
                     )
                 }
 
@@ -246,10 +262,10 @@ fun WhatsNewDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(SurfaceElevated.copy(alpha = 0.5f))
-                        .border(BorderStroke(0.6.dp, StarkBorder), RoundedCornerShape(14.dp))
-                        .padding(12.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(SurfaceElevated)
+                        .border(BorderStroke(1.dp, Color(0xFF323232)), RoundedCornerShape(16.dp))
+                        .padding(14.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -257,12 +273,11 @@ fun WhatsNewDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "HOW DOES THIS UPDATE FEEL?",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontFamily = FontFamily.Monospace,
+                            text = "How does this update feel?",
+                            style = MaterialTheme.typography.titleSmall.copy(
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 10.sp,
-                                color = ArcCyanBright
+                                fontSize = 13.sp,
+                                color = TextPrimary
                             )
                         )
                         if (feedbackSubmitted) {
@@ -271,22 +286,22 @@ fun WhatsNewDialog(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = null,
                                     tint = SpotifyGreen,
-                                    modifier = Modifier.size(13.dp)
+                                    modifier = Modifier.size(14.dp)
                                 )
-                                Spacer(modifier = Modifier.width(3.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "Noted!",
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         color = SpotifyGreen,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 10.sp
+                                        fontSize = 11.sp
                                     )
                                 )
                             }
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     Row(
                         modifier = Modifier
@@ -297,14 +312,14 @@ fun WhatsNewDialog(
                         feedbackOptions.forEach { option ->
                             val isSelected = selectedFeedback == option
                             Surface(
-                                shape = RoundedCornerShape(18.dp),
-                                color = if (isSelected) SpotifyGreen.copy(alpha = 0.2f) else Color(0xFF1E2430),
+                                shape = CircleShape,
+                                color = if (isSelected) SpotifyGreen.copy(alpha = 0.16f) else SurfaceDark,
                                 border = BorderStroke(
-                                    0.8.dp,
-                                    if (isSelected) SpotifyGreen else StarkBorder
+                                    1.dp,
+                                    if (isSelected) SpotifyGreen else Color(0xFF343434)
                                 ),
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(18.dp))
+                                    .clip(CircleShape)
                                     .clickable {
                                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                         selectedFeedback = option
@@ -314,11 +329,11 @@ fun WhatsNewDialog(
                                 Text(
                                     text = option,
                                     style = MaterialTheme.typography.bodySmall.copy(
-                                        fontSize = 11.5.sp,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                        fontSize = 12.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                         color = if (isSelected) SpotifyGreen else TextSecondary
                                     ),
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
                                 )
                             }
                         }
@@ -330,9 +345,9 @@ fun WhatsNewDialog(
                         exit = fadeOut()
                     ) {
                         Text(
-                            text = "✨ Thank you! Your feedback keeps SatvikX finely tuned.",
+                            text = "Thanks! Your feedback helps keep SatvikX finely tuned.",
                             style = MaterialTheme.typography.bodySmall.copy(
-                                fontSize = 11.sp,
+                                fontSize = 11.5.sp,
                                 color = TextTertiary
                             ),
                             modifier = Modifier.padding(top = 8.dp)
@@ -350,21 +365,20 @@ fun WhatsNewDialog(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
+                        .height(50.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = SpotifyGreen,
-                        contentColor = Color(0xFF121212)
+                        contentColor = Color.Black
                     ),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(0.8.dp, ArcCyanBright.copy(alpha = 0.4f))
+                    shape = CircleShape
                 ) {
                     Text(
-                        text = "EXPLORE SATVIKX 1.0.19",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 13.5.sp,
-                            letterSpacing = 0.8.sp
-                        )
+                        text = "Explore SatvikX ${BuildConfig.VERSION_NAME}",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
+                        ),
+                        color = Color.Black
                     )
                 }
             }
@@ -375,9 +389,7 @@ fun WhatsNewDialog(
 @Composable
 private fun WhatsNewFeatureItem(
     icon: ImageVector,
-    iconColor: Color,
     badgeText: String,
-    badgeColor: Color,
     title: String,
     description: String,
     modifier: Modifier = Modifier
@@ -385,24 +397,24 @@ private fun WhatsNewFeatureItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(SurfaceElevated.copy(alpha = 0.6f))
-            .border(BorderStroke(0.5.dp, StarkBorder), RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .background(SurfaceElevated.copy(alpha = 0.75f))
+            .border(BorderStroke(1.dp, Color(0xFF2E2E2E)), RoundedCornerShape(16.dp))
             .padding(12.dp),
         verticalAlignment = Alignment.Top
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(38.dp)
                 .clip(CircleShape)
-                .background(iconColor.copy(alpha = 0.12f)),
+                .background(SpotifyGreen.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = iconColor,
-                modifier = Modifier.size(18.dp)
+                tint = SpotifyGreen,
+                modifier = Modifier.size(19.dp)
             )
         }
 
@@ -411,44 +423,42 @@ private fun WhatsNewFeatureItem(
         Column(modifier = Modifier.weight(1f)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary,
-                        fontSize = 13.sp
+                        fontSize = 13.5.sp
                     )
                 )
                 Surface(
-                    shape = RoundedCornerShape(4.dp),
-                    color = badgeColor.copy(alpha = 0.15f)
+                    shape = CircleShape,
+                    color = SpotifyGreen.copy(alpha = 0.14f)
                 ) {
                     Text(
                         text = badgeText,
                         style = MaterialTheme.typography.labelSmall.copy(
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 8.5.sp,
-                            color = badgeColor
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 9.5.sp,
+                            color = SpotifyGreen
                         ),
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(3.dp))
 
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall.copy(
                     color = TextSecondary,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     lineHeight = 16.sp
                 )
             )
         }
     }
 }
-

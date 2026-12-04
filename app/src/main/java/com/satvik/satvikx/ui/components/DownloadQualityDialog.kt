@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,14 +18,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.HighQuality
-import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,20 +35,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.satvik.satvikx.data.download.model.DownloadQuality
-import com.satvik.satvikx.ui.theme.ArcCyan
-import com.satvik.satvikx.ui.theme.ArcCyanBright
-import com.satvik.satvikx.ui.theme.PrimaryNeon
-import com.satvik.satvikx.ui.theme.StarkBorder
+import com.satvik.satvikx.ui.theme.SpotifyGreen
 import com.satvik.satvikx.ui.theme.SurfaceDark
 import com.satvik.satvikx.ui.theme.SurfaceElevated
 import com.satvik.satvikx.ui.theme.SurfaceVariantDark
 import com.satvik.satvikx.ui.theme.TextPrimary
 import com.satvik.satvikx.ui.theme.TextSecondary
+import com.satvik.satvikx.ui.theme.TextTertiary
 
 @Composable
 fun DownloadQualityDialog(
@@ -70,36 +63,43 @@ fun DownloadQualityDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SurfaceDark,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(24.dp),
         title = {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Download,
-                        contentDescription = null,
-                        tint = ArcCyanBright,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = title.uppercase(),
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp
-                        ),
-                        color = Color.White
-                    )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = SpotifyGreen.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.7f)),
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.Download,
+                            contentDescription = null,
+                            tint = SpotifyGreen,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
-                if (!subtitle.isNullOrBlank()) {
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
                     Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontFamily = FontFamily.Monospace,
-                            color = ArcCyan
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold
                         ),
-                        modifier = Modifier.padding(top = 4.dp)
+                        color = TextPrimary
                     )
+                    if (!subtitle.isNullOrBlank()) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = SpotifyGreen
+                        )
+                    }
                 }
             }
         },
@@ -109,7 +109,7 @@ fun DownloadQualityDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Select audio compression to manage device storage:",
+                    text = "Select audio quality to balance sound fidelity and storage:",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
@@ -125,38 +125,37 @@ fun DownloadQualityDialog(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .clickable { selectedQuality = quality },
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (isSelected) SurfaceElevated else SurfaceVariantDark.copy(alpha = 0.5f),
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (isSelected) SurfaceElevated else Color(0xFF1F1F1F),
                         border = BorderStroke(
-                            1.dp,
-                            if (isSelected) PrimaryNeon else Color.Transparent
+                            width = if (isSelected) 1.5.dp else 1.dp,
+                            color = if (isSelected) SpotifyGreen else Color(0xFF2E2E2E)
                         )
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(12.dp),
+                                .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            // Custom Radio Circle
                             Box(
                                 modifier = Modifier
                                     .size(20.dp)
                                     .border(
                                         2.dp,
-                                        if (isSelected) PrimaryNeon else Color.Gray,
+                                        if (isSelected) SpotifyGreen else TextTertiary,
                                         CircleShape
                                     )
-                                    .padding(3.dp),
+                                    .padding(4.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (isSelected) {
                                     Box(
                                         modifier = Modifier
                                             .size(10.dp)
-                                            .background(PrimaryNeon, CircleShape)
+                                            .background(SpotifyGreen, CircleShape)
                                     )
                                 }
                             }
@@ -164,48 +163,52 @@ fun DownloadQualityDialog(
                             Spacer(modifier = Modifier.width(12.dp))
 
                             Column(modifier = Modifier.weight(1f)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
                                     Text(
                                         text = quality.label,
                                         style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                                            fontSize = 14.5.sp
                                         ),
-                                        color = if (isSelected) Color.White else TextSecondary
+                                        color = TextPrimary
                                     )
-                                    Spacer(modifier = Modifier.width(6.dp))
                                     Surface(
-                                        shape = RoundedCornerShape(4.dp),
-                                        color = if (isSelected) ArcCyanBright.copy(alpha = 0.2f) else Color.DarkGray.copy(alpha = 0.4f)
+                                        shape = CircleShape,
+                                        color = if (isSelected) SpotifyGreen.copy(alpha = 0.16f) else SurfaceVariantDark
                                     ) {
                                         Text(
                                             text = quality.badge,
                                             style = MaterialTheme.typography.labelSmall.copy(
-                                                fontSize = 9.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                fontFamily = FontFamily.Monospace
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.SemiBold
                                             ),
-                                            color = if (isSelected) ArcCyanBright else Color.LightGray,
-                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                            color = if (isSelected) SpotifyGreen else TextSecondary,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                         )
                                     }
                                 }
                                 Text(
                                     text = estimatedMb,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (isSelected) PrimaryNeon else Color.Gray,
-                                    modifier = Modifier.padding(top = 2.dp)
+                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                                    color = if (isSelected) SpotifyGreen else TextSecondary,
+                                    modifier = Modifier.padding(top = 3.dp)
                                 )
                             }
                         }
                     }
                 }
 
-                // Checkbox: Set as default
+                // Checkbox: Remember choice as default
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable { setAsDefault = !setAsDefault }
-                        .padding(top = 4.dp),
+                        .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
@@ -213,12 +216,12 @@ fun DownloadQualityDialog(
                             .size(18.dp)
                             .border(
                                 1.5.dp,
-                                if (setAsDefault) PrimaryNeon else Color.Gray,
-                                RoundedCornerShape(4.dp)
+                                if (setAsDefault) SpotifyGreen else TextTertiary,
+                                RoundedCornerShape(5.dp)
                             )
                             .background(
-                                if (setAsDefault) PrimaryNeon else Color.Transparent,
-                                RoundedCornerShape(4.dp)
+                                if (setAsDefault) SpotifyGreen else Color.Transparent,
+                                RoundedCornerShape(5.dp)
                             ),
                         contentAlignment = Alignment.Center
                     ) {
@@ -227,15 +230,15 @@ fun DownloadQualityDialog(
                                 imageVector = Icons.Default.Check,
                                 contentDescription = null,
                                 tint = Color.Black,
-                                modifier = Modifier.size(14.dp)
+                                modifier = Modifier.size(13.dp)
                             )
                         }
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Remember choice as default quality",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.LightGray
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
                     )
                 }
             }
@@ -244,24 +247,23 @@ fun DownloadQualityDialog(
             Button(
                 onClick = { onConfirm(selectedQuality, setAsDefault) },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = PrimaryNeon,
+                    containerColor = SpotifyGreen,
                     contentColor = Color.Black
                 ),
-                shape = RoundedCornerShape(8.dp)
+                shape = CircleShape
             ) {
                 Text(
                     text = confirmButtonText,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace
+                    fontWeight = FontWeight.Bold
                 )
             }
         },
         dismissButton = {
             TextButton(
                 onClick = onDismiss,
-                colors = ButtonDefaults.textButtonColors(contentColor = Color.LightGray)
+                colors = ButtonDefaults.textButtonColors(contentColor = TextSecondary)
             ) {
-                Text("Cancel", fontFamily = FontFamily.Monospace)
+                Text("Cancel", fontWeight = FontWeight.Medium)
             }
         }
     )

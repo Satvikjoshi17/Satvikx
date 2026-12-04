@@ -60,7 +60,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -131,12 +130,12 @@ fun CreateBlendDialog(
             viewModel.generateInviteInfo()
         }
 
-        // Stage 3: Encrypt decentralized Stark token (76% -> 100%)
+        // Stage 3: Finalize blend invite (76% -> 100%)
         while (progress < 1.0f) {
             delay(30)
             progress = (progress + 0.06f).coerceAtMost(1f)
-            etaText = if (progress >= 1f) "READY" else "EST. 0.2s"
-            stageText = "3/3 • ENCRYPTING STARK TOKEN..."
+            etaText = if (progress >= 1f) "Ready" else "Est. 0.2s"
+            stageText = "3/3 • Finalizing blend invite..."
         }
 
         delay(120) // Smooth visual closure
@@ -169,7 +168,7 @@ fun CreateBlendDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SurfaceDark,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(24.dp),
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -177,9 +176,9 @@ fun CreateBlendDialog(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = SpotifyGreen.copy(alpha = 0.15f),
-                    border = BorderStroke(1.dp, SpotifyGreen),
-                    modifier = Modifier.size(42.dp)
+                    color = SpotifyGreen.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.7f)),
+                    modifier = Modifier.size(40.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -194,17 +193,15 @@ fun CreateBlendDialog(
                 Column {
                     Text(
                         text = "Blend with $userName",
-                        style = MaterialTheme.typography.titleMedium.copy(
+                        style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
                         )
                     )
                     Text(
-                        text = "SPOTIFY TASTE MATCH",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            color = SpotifyGreen
-                        )
+                        text = "Music Taste Match",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SpotifyGreen
                     )
                 }
             }
@@ -212,10 +209,10 @@ fun CreateBlendDialog(
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "Generate your decentralized Taste Token. When your friend enters this code, SatvikX calculates your compatibility score and fuses a 35-track shared playlist.",
+                    text = "Share your invite link below. When a friend opens it, SatvikX compares your listening history and builds a 35-track shared playlist.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
-                    lineHeight = 17.sp
+                    lineHeight = 18.sp
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -258,37 +255,35 @@ fun CreateBlendDialog(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = "SPOTIFY BLEND CODE",
+                                        text = "Blend Invite Code",
                                         style = MaterialTheme.typography.labelSmall.copy(
-                                            fontWeight = FontWeight.ExtraBold,
-                                            fontSize = 9.sp,
-                                            letterSpacing = 0.8.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 11.sp,
                                             color = SpotifyGreen
                                         )
                                     )
                                 }
 
                                 Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = SpotifyGreen.copy(alpha = 0.15f),
-                                    border = BorderStroke(0.5.dp, SpotifyGreen)
+                                    shape = CircleShape,
+                                    color = SpotifyGreen.copy(alpha = 0.15f)
                                 ) {
                                     Row(
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Icon(
                                             imageVector = if (isCopied) Icons.Default.Check else Icons.Default.ContentCopy,
                                             contentDescription = null,
                                             tint = SpotifyGreen,
-                                            modifier = Modifier.size(10.dp)
+                                            modifier = Modifier.size(11.dp)
                                         )
-                                        Spacer(modifier = Modifier.width(3.dp))
+                                        Spacer(modifier = Modifier.width(4.dp))
                                         Text(
-                                            text = if (isCopied) "COPIED" else "TAP TO COPY",
+                                            text = if (isCopied) "Copied" else "Tap to copy",
                                             style = MaterialTheme.typography.labelSmall.copy(
                                                 fontWeight = FontWeight.Bold,
-                                                fontSize = 9.sp,
+                                                fontSize = 10.sp,
                                                 color = SpotifyGreen
                                             )
                                         )
@@ -298,9 +293,8 @@ fun CreateBlendDialog(
 
                             Spacer(modifier = Modifier.height(8.dp))
 
-                            // Display Code Preview in High-Tech Monospace Box
                             Surface(
-                                shape = RoundedCornerShape(8.dp),
+                                shape = RoundedCornerShape(10.dp),
                                 color = SurfaceDark,
                                 border = BorderStroke(0.5.dp, SurfaceVariantDark),
                                 modifier = Modifier.fillMaxWidth()
@@ -308,8 +302,7 @@ fun CreateBlendDialog(
                                 Text(
                                     text = code,
                                     style = MaterialTheme.typography.bodySmall.copy(
-                                        fontFamily = FontFamily.Monospace,
-                                        fontSize = 11.sp,
+                                        fontSize = 11.5.sp,
                                         fontWeight = FontWeight.Medium,
                                         color = TextPrimary
                                     ),
@@ -341,10 +334,10 @@ fun CreateBlendDialog(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = "EMBEDDED PROFILE",
+                                        text = "Taste Profile Included",
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = 9.sp,
+                                            fontSize = 10.5.sp,
                                             color = SpotifyGreen
                                         )
                                     )
@@ -352,14 +345,14 @@ fun CreateBlendDialog(
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = "Artists: ${payload.topArtists.take(3).joinToString(", ")}",
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                                     color = TextSecondary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = "Genres: ${payload.topGenres.take(2).joinToString(" • ")} • ${payload.anchorTitles.size} Anchor Tracks",
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                                     color = TextSecondary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -370,16 +363,15 @@ fun CreateBlendDialog(
 
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = "Your friend enters only this code in Playlists > Join Code to fuse your tastes.",
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                        text = "Your friend can tap your shared link or paste the code under Playlists > Create Blend.",
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
                         color = TextSecondary,
-                        lineHeight = 15.sp
+                        lineHeight = 16.sp
                     )
                 }
             }
         },
         confirmButton = {
-            // Main Button: Copies direct blend link to clipboard
             Button(
                 onClick = {
                     inviteCode?.let { code ->
@@ -391,7 +383,7 @@ fun CreateBlendDialog(
                     containerColor = SpotifyGreen,
                     contentColor = Color.Black
                 ),
-                shape = RoundedCornerShape(10.dp)
+                shape = CircleShape
             ) {
                 Icon(
                     imageVector = if (isCopied) Icons.Default.Check else Icons.Default.Link,
@@ -400,14 +392,13 @@ fun CreateBlendDialog(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (isCopied) "COPIED LINK" else "COPY LINK",
+                    text = if (isCopied) "Copied link" else "Copy link",
                     fontWeight = FontWeight.Bold
                 )
             }
         },
         dismissButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                // Share Link directly
                 OutlinedButton(
                     onClick = {
                         inviteCode?.let { code ->
@@ -422,21 +413,21 @@ fun CreateBlendDialog(
                         }
                     },
                     enabled = !isLoading && inviteCode != null,
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, SurfaceVariantDark)
+                    shape = CircleShape,
+                    border = BorderStroke(1.dp, Color(0xFF3E3E3E))
                 ) {
                     Icon(
                         imageVector = Icons.Default.Share,
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
-                        tint = TextSecondary
+                        tint = TextPrimary
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("SHARE LINK", color = TextSecondary)
+                    Text("Share", color = TextPrimary, fontWeight = FontWeight.SemiBold)
                 }
 
                 TextButton(onClick = onDismiss) {
-                    Text("CLOSE", color = TextSecondary)
+                    Text("Close", color = TextSecondary, fontWeight = FontWeight.Medium)
                 }
             }
         }

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -36,16 +35,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.satvik.satvikx.data.download.model.DownloadLocation
-import com.satvik.satvikx.ui.theme.ArcCyan
-import com.satvik.satvikx.ui.theme.ArcCyanBright
-import com.satvik.satvikx.ui.theme.PrimaryNeon
-import com.satvik.satvikx.ui.theme.StarkBorder
-import com.satvik.satvikx.ui.theme.StarkGold
+import com.satvik.satvikx.ui.theme.SpotifyGreen
 import com.satvik.satvikx.ui.theme.SurfaceDark
 import com.satvik.satvikx.ui.theme.SurfaceElevated
 import com.satvik.satvikx.ui.theme.SurfaceVariantDark
@@ -64,34 +58,42 @@ fun DownloadLocationDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SurfaceDark,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(24.dp),
         title = {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Folder,
-                        contentDescription = null,
-                        tint = ArcCyanBright,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = SpotifyGreen.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.7f)),
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.Folder,
+                            contentDescription = null,
+                            tint = SpotifyGreen,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
                     Text(
-                        text = "DOWNLOAD LOCATION",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp
+                        text = "Download Location",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold
                         ),
-                        color = Color.White
+                        color = TextPrimary
+                    )
+                    Text(
+                        text = "Choose where offline songs are saved",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
                     )
                 }
-                Text(
-                    text = "Select where downloaded tracks are saved on this phone:",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        color = TextSecondary
-                    ),
-                    modifier = Modifier.padding(top = 4.dp)
-                )
             }
         },
         text = {
@@ -101,48 +103,42 @@ fun DownloadLocationDialog(
             ) {
                 DownloadLocation.entries.forEach { location ->
                     val isSelected = location == selectedLocation
-
-                    val badgeColor = when (location) {
-                        DownloadLocation.PUBLIC_MUSIC -> ArcCyanBright
-                        DownloadLocation.PUBLIC_DOWNLOADS -> StarkGold
-                        DownloadLocation.APP_INTERNAL -> Color.LightGray
-                    }
+                    val badgeColor = if (isSelected) SpotifyGreen else TextSecondary
 
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .clickable { selectedLocation = location },
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (isSelected) SurfaceElevated else SurfaceVariantDark.copy(alpha = 0.5f),
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (isSelected) SurfaceElevated else Color(0xFF1F1F1F),
                         border = BorderStroke(
-                            1.dp,
-                            if (isSelected) PrimaryNeon else StarkBorder
+                            width = if (isSelected) 1.5.dp else 1.dp,
+                            color = if (isSelected) SpotifyGreen else Color(0xFF2E2E2E)
                         )
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(12.dp),
+                                .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            // Custom Radio Indicator
                             Box(
                                 modifier = Modifier
                                     .size(20.dp)
                                     .border(
                                         2.dp,
-                                        if (isSelected) PrimaryNeon else Color.Gray,
+                                        if (isSelected) SpotifyGreen else TextTertiary,
                                         CircleShape
                                     )
-                                    .padding(3.dp),
+                                    .padding(4.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (isSelected) {
                                     Box(
                                         modifier = Modifier
                                             .size(10.dp)
-                                            .background(PrimaryNeon, CircleShape)
+                                            .background(SpotifyGreen, CircleShape)
                                     )
                                 }
                             }
@@ -158,43 +154,41 @@ fun DownloadLocationDialog(
                                     Text(
                                         text = location.title,
                                         style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                                            fontSize = 14.5.sp
                                         ),
-                                        color = if (isSelected) Color.White else TextPrimary
+                                        color = TextPrimary
                                     )
                                     Surface(
-                                        shape = RoundedCornerShape(4.dp),
-                                        color = badgeColor.copy(alpha = 0.15f),
-                                        border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.4f))
+                                        shape = CircleShape,
+                                        color = if (isSelected) SpotifyGreen.copy(alpha = 0.16f) else SurfaceVariantDark
                                     ) {
                                         Text(
                                             text = location.badge,
                                             style = MaterialTheme.typography.labelSmall.copy(
-                                                fontSize = 9.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                fontFamily = FontFamily.Monospace
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.SemiBold
                                             ),
                                             color = badgeColor,
-                                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                         )
                                     }
                                 }
 
                                 Text(
                                     text = location.subtitle,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                     color = TextSecondary,
-                                    modifier = Modifier.padding(top = 2.dp)
+                                    modifier = Modifier.padding(top = 3.dp)
                                 )
 
                                 Text(
-                                    text = "📁 ${location.pathDisplay}",
+                                    text = location.pathDisplay,
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = 10.sp,
-                                        fontFamily = FontFamily.Monospace,
-                                        fontWeight = FontWeight.SemiBold
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Medium
                                     ),
-                                    color = if (isSelected) ArcCyanBright else TextTertiary,
+                                    color = if (isSelected) SpotifyGreen else TextTertiary,
                                     modifier = Modifier.padding(top = 4.dp)
                                 )
                             }
@@ -202,7 +196,6 @@ fun DownloadLocationDialog(
                     }
                 }
 
-                // Information Notice
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -214,16 +207,17 @@ fun DownloadLocationDialog(
                         contentDescription = null,
                         tint = TextTertiary,
                         modifier = Modifier
-                            .size(14.dp)
-                            .padding(top = 2.dp)
+                            .size(15.dp)
+                            .padding(top = 1.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Existing offline songs remain playable. Future downloads will be saved directly to your selected location.",
+                        text = "Existing offline tracks stay playable. Future downloads will be saved to the selected folder.",
                         style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 10.sp,
-                            color = TextTertiary
-                        )
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp
+                        ),
+                        color = TextTertiary
                     )
                 }
             }
@@ -232,24 +226,23 @@ fun DownloadLocationDialog(
             Button(
                 onClick = { onConfirm(selectedLocation) },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = PrimaryNeon,
+                    containerColor = SpotifyGreen,
                     contentColor = Color.Black
                 ),
-                shape = RoundedCornerShape(8.dp)
+                shape = CircleShape
             ) {
                 Text(
-                    text = "SAVE LOCATION",
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace
+                    text = "Save location",
+                    fontWeight = FontWeight.Bold
                 )
             }
         },
         dismissButton = {
             TextButton(
                 onClick = onDismiss,
-                colors = ButtonDefaults.textButtonColors(contentColor = Color.LightGray)
+                colors = ButtonDefaults.textButtonColors(contentColor = TextSecondary)
             ) {
-                Text("Cancel", fontFamily = FontFamily.Monospace)
+                Text("Cancel", fontWeight = FontWeight.Medium)
             }
         }
     )
